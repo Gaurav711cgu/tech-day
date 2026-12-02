@@ -114,15 +114,15 @@ export const StudentPortal: React.FC<Props> = ({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left: Student Selector & Form */}
       <div className="space-y-4 lg:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E0D8] bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E1E5E0] bg-white p-4">
           <div className="flex items-center gap-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
               Active Student
             </label>
             <select
               value={current?.student_id || ''}
               onChange={(e) => onSelectStudent(e.target.value)}
-              className="rounded-lg border border-[#D4CEC3] bg-[#F7F5F0] px-3 py-1.5 text-sm font-medium"
+              className="rounded-lg border border-[#C3C8C3] bg-[#F7F8F5] px-3 py-1.5 text-sm font-medium"
             >
               {students.map((s) => (
                 <option key={s.student_id} value={s.student_id}>
@@ -133,31 +133,31 @@ export const StudentPortal: React.FC<Props> = ({
           </div>
           <button
             onClick={handleNewStudent}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] px-3 py-1.5 text-xs font-semibold text-[#141824] hover:bg-[#F7F5F0]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C3C8C3] px-3 py-1.5 text-xs font-semibold text-[#183D36] hover:bg-[#F7F8F5]"
           >
             <Plus className="h-3.5 w-3.5" />
             New Student
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-[#E5E0D8] bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#141824]">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-[#E1E5E0] bg-white p-6">
+          <h2 className="font-semibold text-xl font-semibold text-[#183D36]">
             {form.student_id ? `Profile & Preferences (${form.student_id})` : 'Register New Student'}
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[#5B6170]">Full Name</label>
+              <label className="block text-xs font-semibold text-[#68736D]">Full Name</label>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
                 placeholder="e.g. Aarav Sharma"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#5B6170]">CGPA (0–10)</label>
+              <label className="block text-xs font-semibold text-[#68736D]">CGPA (0–10)</label>
               <input
                 type="number"
                 step="0.1"
@@ -166,18 +166,18 @@ export const StudentPortal: React.FC<Props> = ({
                 required
                 value={form.cgpa}
                 onChange={(e) => setForm({ ...form, cgpa: Number(e.target.value) })}
-                className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm font-mono-num"
+                className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-[#5B6170]">Project Domain</label>
+              <label className="block text-xs font-semibold text-[#68736D]">Project Domain</label>
               <select
                 value={form.project_domain}
                 onChange={(e) => setForm({ ...form, project_domain: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
               >
                 {DOMAINS.map((d) => (
                   <option key={d} value={d}>
@@ -187,36 +187,36 @@ export const StudentPortal: React.FC<Props> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#5B6170]">Project Interest</label>
+              <label className="block text-xs font-semibold text-[#68736D]">Project Interest</label>
               <input
                 required
                 value={form.project_interest}
                 onChange={(e) => setForm({ ...form, project_interest: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
                 placeholder="e.g. Explainable ML"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#5B6170]">
+            <label className="block text-xs font-semibold text-[#68736D]">
               Claimed Skills (supporting info only — verified via assessment)
             </label>
             <input
               value={form.claimed_skills}
               onChange={(e) => setForm({ ...form, claimed_skills: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
               placeholder="Python, ML, TensorFlow"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#5B6170]">Project Description</label>
+            <label className="block text-xs font-semibold text-[#68736D]">Project Description</label>
             <textarea
               rows={2}
               value={form.project_description}
               onChange={(e) => setForm({ ...form, project_description: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
             />
           </div>
 
@@ -227,11 +227,11 @@ export const StudentPortal: React.FC<Props> = ({
               { label: '3rd Preference', key: 'pref3' as const },
             ].map((p) => (
               <div key={p.key}>
-                <label className="block text-xs font-semibold text-[#5B6170]">{p.label}</label>
+                <label className="block text-xs font-semibold text-[#68736D]">{p.label}</label>
                 <select
                   value={form[p.key]}
                   onChange={(e) => setForm({ ...form, [p.key]: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-[#D4CEC3] px-2.5 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-2.5 py-2 text-xs"
                 >
                   <option value="">None</option>
                   {faculty.map((f) => (
@@ -245,7 +245,7 @@ export const StudentPortal: React.FC<Props> = ({
           </div>
 
           {message && (
-            <div className="rounded-lg bg-[#0F766E]/10 px-3 py-2 text-xs font-medium text-[#0F766E]">
+            <div className="rounded-lg bg-[#183D36]/10 px-3 py-2 text-xs font-medium text-[#183D36]">
               {message}
             </div>
           )}
@@ -254,7 +254,7 @@ export const StudentPortal: React.FC<Props> = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#141824] px-4 py-2 text-sm font-semibold text-white hover:bg-[#252B3B] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630] disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
               {saving ? 'Saving...' : 'Save Student Profile'}
@@ -263,7 +263,7 @@ export const StudentPortal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => onStartAssessment(current.student_id)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D655E]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630]"
               >
                 <Play className="h-4 w-4" />
                 Launch Dynamic Assessment
@@ -276,18 +276,18 @@ export const StudentPortal: React.FC<Props> = ({
       {/* Right: Competency & Allocation Status */}
       <div className="space-y-4 lg:col-span-5">
         {current && (
-          <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 space-y-4">
+          <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-semibold text-[#141824]">
+              <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
                 Verified Competency &amp; Evidence
               </h3>
               {current.missing_evidence ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#C2410C]/10 px-2.5 py-1 text-xs font-semibold text-[#C2410C]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#B42318]/10 px-2.5 py-1 text-xs font-semibold text-[#B42318]">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Evidence Missing (BR-08)
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#0F766E]/10 px-2.5 py-1 text-xs font-semibold text-[#0F766E]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#183D36]/10 px-2.5 py-1 text-xs font-semibold text-[#183D36]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Verified
                 </span>
@@ -295,7 +295,7 @@ export const StudentPortal: React.FC<Props> = ({
             </div>
 
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                 Verified Skills
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -303,13 +303,13 @@ export const StudentPortal: React.FC<Props> = ({
                   current.verified_skills.map((sk) => (
                     <span
                       key={sk}
-                      className="rounded-md bg-[#0F766E]/10 px-2.5 py-1 text-xs font-medium text-[#0F766E]"
+                      className="rounded-md bg-[#183D36]/10 px-2.5 py-1 text-xs font-medium text-[#183D36]"
                     >
                       {sk}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-[#5B6170]">
+                  <span className="text-xs text-[#68736D]">
                     No verified skills yet — complete dynamic assessment.
                   </span>
                 )}
@@ -317,7 +317,7 @@ export const StudentPortal: React.FC<Props> = ({
             </div>
 
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                 Identified Knowledge Gaps
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -325,32 +325,32 @@ export const StudentPortal: React.FC<Props> = ({
                   current.knowledge_gaps.map((g) => (
                     <span
                       key={g}
-                      className="rounded-md bg-[#C2410C]/10 px-2.5 py-1 text-xs font-medium text-[#C2410C]"
+                      className="rounded-md bg-[#B42318]/10 px-2.5 py-1 text-xs font-medium text-[#B42318]"
                     >
                       {g}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-[#5B6170]">None detected</span>
+                  <span className="text-xs text-[#68736D]">None detected</span>
                 )}
               </div>
             </div>
 
             {competency && competency.faculty_evidences.length > 0 && (
-              <div className="space-y-2 border-t border-[#E5E0D8] pt-3">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="space-y-2 border-t border-[#E1E5E0] pt-3">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                   Mentorship Response History
                 </div>
                 {competency.faculty_evidences.map((ev) => (
                   <div
                     key={`${ev.student_id}-${ev.faculty_id}`}
-                    className="flex items-center justify-between rounded-lg bg-[#F7F5F0] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#F7F8F5] px-3 py-2 text-xs"
                   >
-                    <span className="font-semibold text-[#141824]">{ev.faculty_id}</span>
-                    <span className="font-mono-num text-[#5B6170]">
+                    <span className="font-semibold text-[#183D36]">{ev.faculty_id}</span>
+                    <span className="tabular-nums text-[#68736D]">
                       Base {ev.baseline_score}% → Post {ev.post_guidance_score}%
                     </span>
-                    <span className="font-mono-num font-semibold text-[#0F766E]">
+                    <span className="tabular-nums font-semibold text-[#183D36]">
                       +{ev.learning_improvement} pts
                     </span>
                   </div>
@@ -361,25 +361,25 @@ export const StudentPortal: React.FC<Props> = ({
         )}
 
         {assignment && (
-          <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 space-y-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+          <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
               Current Allocation Result
             </div>
             <div className="flex items-baseline justify-between">
-              <div className="font-display text-xl font-semibold text-[#141824]">
+              <div className="font-semibold text-xl font-semibold text-[#183D36]">
                 {assignment.assigned_faculty_name || 'Unallocated'}
               </div>
               {assignment.assigned_faculty_id && (
-                <div className="font-mono-num text-xl font-semibold text-[#0F766E]">
+                <div className="tabular-nums text-xl font-semibold text-[#183D36]">
                   {assignment.hybrid_score}%
                 </div>
               )}
             </div>
-            <p className="text-xs leading-relaxed text-[#5B6170]">
+            <p className="text-xs leading-relaxed text-[#68736D]">
               {assignment.reason_for_allocation}
             </p>
             {assignment.why_not_first_preference && (
-              <div className="rounded-lg bg-[#F7F5F0] p-3 text-xs text-[#141824]">
+              <div className="rounded-lg bg-[#F7F8F5] p-3 text-xs text-[#183D36]">
                 <span className="font-semibold">Why not 1st preference? </span>
                 {assignment.why_not_first_preference}
               </div>

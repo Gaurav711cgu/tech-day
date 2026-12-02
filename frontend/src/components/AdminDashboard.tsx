@@ -70,19 +70,19 @@ export const AdminDashboard: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E0D8] bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#E1E5E0] bg-white p-6">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-xl font-semibold text-[#141824]">
+            <h2 className="font-semibold text-xl font-semibold text-[#183D36]">
               Admin / HOD Control Center
             </h2>
             {allocation?.approved && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#0F766E]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#183D36]/10 px-2.5 py-0.5 text-xs font-semibold text-[#183D36]">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Published
               </span>
             )}
           </div>
-          <p className="text-xs text-[#5B6170]">
+          <p className="text-xs text-[#68736D]">
             Configure evaluation weights, upload bulk CSV records, execute MILP optimization, and publish.
           </p>
         </div>
@@ -91,28 +91,28 @@ export const AdminDashboard: React.FC<Props> = ({
           <button
             onClick={handleRun}
             disabled={running}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#141824] px-4 py-2 text-sm font-semibold text-white hover:bg-[#252B3B]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630]"
           >
             <Play className="h-4 w-4" />
             {running ? 'Optimizing...' : 'Run Allocation Engine'}
           </button>
           <button
             onClick={onApprove}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D655E]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630]"
           >
             <CheckCircle2 className="h-4 w-4" />
             Approve &amp; Publish
           </button>
           <a
             href={api.exportCsvUrl()}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#D4CEC3] bg-[#F7F5F0] px-3.5 py-2 text-sm font-semibold text-[#141824] hover:bg-[#EDE9E0]"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#C3C8C3] bg-[#F7F8F5] px-3.5 py-2 text-sm font-semibold text-[#183D36] hover:bg-[#EDF2ED]"
           >
             <Download className="h-4 w-4" />
             Export CSV
           </a>
           <button
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] px-3 py-2 text-xs font-semibold text-[#5B6170] hover:bg-[#F7F5F0]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C3C8C3] px-3 py-2 text-xs font-semibold text-[#68736D] hover:bg-[#F7F8F5]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Seed
@@ -122,16 +122,16 @@ export const AdminDashboard: React.FC<Props> = ({
 
       {/* Weights & CSV Upload */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 space-y-4">
-          <h3 className="font-display text-lg font-semibold text-[#141824]">
+        <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4">
+          <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
             Hybrid Weight Configuration
           </h3>
           <div>
             <div className="flex justify-between text-xs font-semibold">
-              <span className="text-[#1D4ED8]">
+              <span className="text-[#183D36]">
                 Traditional Profile: {Math.round(weights.profile_weight * 100)}%
               </span>
-              <span className="text-[#0F766E]">
+              <span className="text-[#183D36]">
                 Verified Evidence: {Math.round(weights.evidence_weight * 100)}%
               </span>
             </div>
@@ -142,10 +142,10 @@ export const AdminDashboard: React.FC<Props> = ({
               step={5}
               value={Math.round(weights.profile_weight * 100)}
               onChange={(e) => handleProfileSlider(Number(e.target.value))}
-              className="mt-2 w-full accent-[#141824]"
+              className="mt-2 w-full accent-[#183D36]"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3 text-xs text-[#5B6170]">
+          <div className="grid grid-cols-2 gap-3 text-xs text-[#68736D]">
             <div>Mentorship Response: {(weights.mentorship_response_w * 100).toFixed(0)}%</div>
             <div>Knowledge Gap Fit: {(weights.knowledge_gap_w * 100).toFixed(0)}%</div>
             <div>Feedback Transfer: {(weights.feedback_transfer_w * 100).toFixed(0)}%</div>
@@ -153,46 +153,46 @@ export const AdminDashboard: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 space-y-4">
-          <h3 className="font-display text-lg font-semibold text-[#141824]">
+        <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4">
+          <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
             Bulk Student CSV Import (FR-05 / FR-06)
           </h3>
-          <p className="text-xs text-[#5B6170]">
-            Required columns: <code className="font-mono-num">name, project_domain, project_interest</code>.
-            Optional: <code className="font-mono-num">cgpa, claimed_skills, ranked_preferences</code>.
+          <p className="text-xs text-[#68736D]">
+            Required columns: <code className="tabular-nums">name, project_domain, project_interest</code>.
+            Optional: <code className="tabular-nums">cgpa, claimed_skills, ranked_preferences</code>.
           </p>
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#141824]/40 bg-[#F7F5F0] px-4 py-3 text-sm font-medium text-[#141824] hover:bg-[#EDE9E0]">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#183D36]/40 bg-[#F7F8F5] px-4 py-3 text-sm font-medium text-[#183D36] hover:bg-[#EDF2ED]">
               <Upload className="h-4 w-4" />
               Select CSV File to Import
               <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
             </label>
             <button
               onClick={handleGenerateSynthetic}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC3] bg-white px-3.5 py-2 text-xs font-semibold text-[#141824] hover:bg-[#F7F5F0]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C3C8C3] bg-white px-3.5 py-2 text-xs font-semibold text-[#183D36] hover:bg-[#F7F8F5]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#183D36]" />
               +4 Synthetic (Seed 42)
             </button>
           </div>
           {csvStatus && (
-            <div className="rounded-lg bg-[#0F766E]/10 px-3 py-2 text-xs font-medium text-[#0F766E]">
+            <div className="rounded-lg bg-[#183D36]/10 px-3 py-2 text-xs font-medium text-[#183D36]">
               {csvStatus}
             </div>
           )}
           {kpis && (
-            <div className="grid grid-cols-3 gap-2 border-t border-[#E5E0D8] pt-3 text-xs">
+            <div className="grid grid-cols-3 gap-2 border-t border-[#E1E5E0] pt-3 text-xs">
               <div>
-                <div className="text-[#5B6170]">Students</div>
-                <div className="font-mono-num text-base font-semibold">{kpis.total_students}</div>
+                <div className="text-[#68736D]">Students</div>
+                <div className="tabular-nums text-base font-semibold">{kpis.total_students}</div>
               </div>
               <div>
-                <div className="text-[#5B6170]">Faculty</div>
-                <div className="font-mono-num text-base font-semibold">{kpis.total_faculty}</div>
+                <div className="text-[#68736D]">Faculty</div>
+                <div className="tabular-nums text-base font-semibold">{kpis.total_faculty}</div>
               </div>
               <div>
-                <div className="text-[#5B6170]">Violations</div>
-                <div className="font-mono-num text-base font-semibold text-[#0F766E]">
+                <div className="text-[#68736D]">Violations</div>
+                <div className="tabular-nums text-base font-semibold text-[#183D36]">
                   {kpis.capacity_violations}
                 </div>
               </div>
@@ -203,17 +203,17 @@ export const AdminDashboard: React.FC<Props> = ({
 
       {/* Stated Assumptions (Brief Requirement) */}
       {assumptions && (
-        <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6">
-          <h3 className="font-display text-lg font-semibold text-[#141824]">
+        <div className="rounded-lg border border-[#E1E5E0] bg-white p-6">
+          <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
             Stated System Assumptions &amp; Policy
           </h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {Object.entries(assumptions).map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-[#F7F5F0] p-3 text-xs">
-                <div className="font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div key={k} className="rounded-md bg-[#F7F8F5] p-3 text-xs">
+                <div className="font-semibold uppercase tracking-wider text-[#68736D]">
                   {k.replace(/_/g, ' ')}
                 </div>
-                <p className="mt-1 leading-relaxed text-[#141824]">{v}</p>
+                <p className="mt-1 leading-relaxed text-[#183D36]">{v}</p>
               </div>
             ))}
           </div>
@@ -221,21 +221,21 @@ export const AdminDashboard: React.FC<Props> = ({
       )}
 
       {/* Audit Trail */}
-      <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6">
-        <h3 className="font-display text-lg font-semibold text-[#141824]">
+      <div className="rounded-lg border border-[#E1E5E0] bg-white p-6">
+        <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
           System Audit Trail (NFR-14)
         </h3>
         <div className="mt-3 max-h-60 space-y-2 overflow-y-auto">
           {auditLogs.slice(0, 12).map((log) => (
             <div
               key={log.log_id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F5F0] px-3 py-2 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F7F8F5] px-3 py-2 text-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="font-mono-num font-semibold text-[#141824]">{log.action}</span>
-                <span className="text-[#5B6170]">by {log.actor}</span>
+                <span className="tabular-nums font-semibold text-[#183D36]">{log.action}</span>
+                <span className="text-[#68736D]">by {log.actor}</span>
               </div>
-              <span className="text-[#141824]">{log.details}</span>
+              <span className="text-[#183D36]">{log.details}</span>
             </div>
           ))}
         </div>

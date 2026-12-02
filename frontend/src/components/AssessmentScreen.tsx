@@ -64,12 +64,12 @@ export const AssessmentScreen: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E0D8] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#E1E5E0] bg-white p-5">
         <div>
-          <h2 className="font-display text-xl font-semibold text-[#141824]">
+          <h2 className="font-semibold text-xl font-semibold text-[#183D36]">
             Dynamic Mentorship Assessment Engine
           </h2>
-          <p className="text-xs text-[#5B6170]">
+          <p className="text-xs text-[#68736D]">
             Test → Teach (Faculty Guidance) → Retest → Feedback Transfer → Decision Compatibility
           </p>
         </div>
@@ -77,7 +77,7 @@ export const AssessmentScreen: React.FC<Props> = ({
           <select
             value={selectedStudentId}
             onChange={(e) => onSelectStudent(e.target.value)}
-            className="rounded-lg border border-[#D4CEC3] bg-[#F7F5F0] px-3 py-2 text-sm font-medium"
+            className="rounded-lg border border-[#C3C8C3] bg-[#F7F8F5] px-3 py-2 text-sm font-medium"
           >
             {students.map((s) => (
               <option key={s.student_id} value={s.student_id}>
@@ -88,7 +88,7 @@ export const AssessmentScreen: React.FC<Props> = ({
           <select
             value={facultyId}
             onChange={(e) => setFacultyId(e.target.value)}
-            className="rounded-lg border border-[#D4CEC3] bg-[#F7F5F0] px-3 py-2 text-sm font-medium"
+            className="rounded-lg border border-[#C3C8C3] bg-[#F7F8F5] px-3 py-2 text-sm font-medium"
           >
             {faculty.map((f) => (
               <option key={f.faculty_id} value={f.faculty_id}>
@@ -110,12 +110,12 @@ export const AssessmentScreen: React.FC<Props> = ({
           <button
             key={s.num}
             onClick={() => stage !== 5 && setStage(s.num as 1 | 2 | 3 | 4)}
-            className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+            className={`rounded-md border px-3 py-2.5 text-left text-xs font-semibold transition ${
               stage === s.num
-                ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                ? 'border-[#183D36] bg-[#183D36] text-white'
                 : stage > s.num
-                ? 'border-[#0F766E]/30 bg-[#0F766E]/10 text-[#0F766E]'
-                : 'border-[#E5E0D8] bg-white text-[#5B6170]'
+                ? 'border-[#183D36]/30 bg-[#183D36]/10 text-[#183D36]'
+                : 'border-[#E1E5E0] bg-white text-[#68736D]'
             }`}
           >
             {s.label}
@@ -124,26 +124,26 @@ export const AssessmentScreen: React.FC<Props> = ({
       </div>
 
       {pkg && (
-        <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6">
+        <div className="rounded-lg border border-[#E1E5E0] bg-white p-6">
           {stage === 1 && (
             <div className="space-y-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                 Stage 1 — Baseline Diagnostic (Measure Existing Competency)
               </div>
               {pkg.baseline_questions.map((q, qi) => (
-                <div key={q.question_id} className="space-y-2 rounded-xl border border-[#E5E0D8] bg-[#F7F5F0] p-4">
-                  <div className="flex items-center justify-between text-xs text-[#5B6170]">
-                    <span className="font-mono-num">{q.question_id}</span>
+                <div key={q.question_id} className="space-y-2 rounded-md border border-[#E1E5E0] bg-[#F7F8F5] p-4">
+                  <div className="flex items-center justify-between text-xs text-[#68736D]">
+                    <span className="tabular-nums">{q.question_id}</span>
                     <span className="rounded bg-white px-2 py-0.5 font-medium">{q.skill_tag}</span>
                   </div>
-                  <p className="font-medium text-[#141824]">{q.prompt}</p>
+                  <p className="font-medium text-[#183D36]">{q.prompt}</p>
                   <div className="grid gap-2 pt-1">
                     {q.options.map((opt, oi) => (
                       <label
                         key={oi}
                         className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm ${
                           baselineAns[qi] === oi
-                            ? 'border-[#141824] bg-white font-medium'
+                            ? 'border-[#183D36] bg-white font-medium'
                             : 'border-transparent bg-white/60 hover:bg-white'
                         }`}
                       >
@@ -165,7 +165,7 @@ export const AssessmentScreen: React.FC<Props> = ({
               ))}
               <button
                 onClick={() => setStage(2)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#141824] px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2.5 text-sm font-semibold text-white"
               >
                 Continue to Faculty Guidance <ArrowRight className="h-4 w-4" />
               </button>
@@ -174,19 +174,19 @@ export const AssessmentScreen: React.FC<Props> = ({
 
           {stage === 2 && (
             <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8]/10 px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#183D36]/10 px-3 py-1 text-xs font-semibold text-[#183D36]">
                 <BookOpen className="h-3.5 w-3.5" />
                 Stage 2 — {pkg.guidance_title}
               </div>
-              <div className="rounded-xl border border-[#1D4ED8]/20 bg-[#F7F5F0] p-6">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="rounded-md border border-[#183D36]/20 bg-[#F7F8F5] p-6">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                   Mentoring Style: {pkg.mentoring_style}
                 </div>
-                <p className="mt-3 text-base leading-relaxed text-[#141824]">{pkg.guidance_content}</p>
+                <p className="mt-3 text-base leading-relaxed text-[#183D36]">{pkg.guidance_content}</p>
               </div>
               <button
                 onClick={() => setStage(3)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2.5 text-sm font-semibold text-white"
               >
                 Proceed to Post-Guidance Retest <ArrowRight className="h-4 w-4" />
               </button>
@@ -195,23 +195,23 @@ export const AssessmentScreen: React.FC<Props> = ({
 
           {stage === 3 && (
             <div className="space-y-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#183D36]">
                 Stage 3 — Post-Guidance Retest (Measure Learning Improvement)
               </div>
               {pkg.post_guidance_questions.map((q, qi) => (
-                <div key={q.question_id} className="space-y-2 rounded-xl border border-[#E5E0D8] bg-[#F7F5F0] p-4">
-                  <div className="flex items-center justify-between text-xs text-[#5B6170]">
-                    <span className="font-mono-num">{q.question_id}</span>
+                <div key={q.question_id} className="space-y-2 rounded-md border border-[#E1E5E0] bg-[#F7F8F5] p-4">
+                  <div className="flex items-center justify-between text-xs text-[#68736D]">
+                    <span className="tabular-nums">{q.question_id}</span>
                     <span className="rounded bg-white px-2 py-0.5 font-medium">{q.skill_tag}</span>
                   </div>
-                  <p className="font-medium text-[#141824]">{q.prompt}</p>
+                  <p className="font-medium text-[#183D36]">{q.prompt}</p>
                   <div className="grid gap-2 pt-1">
                     {q.options.map((opt, oi) => (
                       <label
                         key={oi}
                         className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm ${
                           postAns[qi] === oi
-                            ? 'border-[#0F766E] bg-white font-medium'
+                            ? 'border-[#183D36] bg-white font-medium'
                             : 'border-transparent bg-white/60 hover:bg-white'
                         }`}
                       >
@@ -233,7 +233,7 @@ export const AssessmentScreen: React.FC<Props> = ({
               ))}
               <button
                 onClick={() => setStage(4)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#141824] px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-4 py-2.5 text-sm font-semibold text-white"
               >
                 Continue to Transfer &amp; Decision <ArrowRight className="h-4 w-4" />
               </button>
@@ -242,13 +242,13 @@ export const AssessmentScreen: React.FC<Props> = ({
 
           {stage === 4 && (
             <div className="space-y-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#5B6170]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#68736D]">
                 Stage 4 — Feedback Transfer &amp; Mentoring Decision Scenario
               </div>
               {pkg.transfer_questions.map((q, qi) => (
-                <div key={q.question_id} className="space-y-2 rounded-xl border border-[#E5E0D8] bg-[#F7F5F0] p-4">
-                  <div className="text-xs font-semibold text-[#1D4ED8]">Modified Transfer Problem</div>
-                  <p className="font-medium text-[#141824]">{q.prompt}</p>
+                <div key={q.question_id} className="space-y-2 rounded-md border border-[#E1E5E0] bg-[#F7F8F5] p-4">
+                  <div className="text-xs font-semibold text-[#183D36]">Modified Transfer Problem</div>
+                  <p className="font-medium text-[#183D36]">{q.prompt}</p>
                   <div className="grid gap-2 pt-1">
                     {q.options.map((opt, oi) => (
                       <label
@@ -272,9 +272,9 @@ export const AssessmentScreen: React.FC<Props> = ({
                 </div>
               ))}
 
-              <div className="space-y-2 rounded-xl border border-[#E5E0D8] bg-[#F7F5F0] p-4">
-                <div className="text-xs font-semibold text-[#0F766E]">Mentoring Decision Scenario</div>
-                <p className="font-medium text-[#141824]">{pkg.decision_question.prompt}</p>
+              <div className="space-y-2 rounded-md border border-[#E1E5E0] bg-[#F7F8F5] p-4">
+                <div className="text-xs font-semibold text-[#183D36]">Mentoring Decision Scenario</div>
+                <p className="font-medium text-[#183D36]">{pkg.decision_question.prompt}</p>
                 <div className="grid gap-2 pt-1">
                   {pkg.decision_question.options.map((opt, oi) => (
                     <label
@@ -296,7 +296,7 @@ export const AssessmentScreen: React.FC<Props> = ({
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D655E]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#183D36] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103630]"
               >
                 <Sparkles className="h-4 w-4" />
                 {submitting ? 'Evaluating & Updating Matrix...' : 'Submit Assessment & Recalculate Allocation'}
@@ -306,39 +306,39 @@ export const AssessmentScreen: React.FC<Props> = ({
 
           {stage === 5 && result && (
             <div className="space-y-5">
-              <div className="flex items-center gap-2 text-[#0F766E]">
+              <div className="flex items-center gap-2 text-[#183D36]">
                 <CheckCircle2 className="h-6 w-6" />
-                <h3 className="font-display text-xl font-semibold text-[#141824]">
+                <h3 className="font-semibold text-xl font-semibold text-[#183D36]">
                   Verified Evidence Recorded &amp; Allocation Updated
                 </h3>
               </div>
               <div className="grid gap-4 sm:grid-cols-4">
-                <div className="rounded-xl bg-[#F7F5F0] p-4">
-                  <div className="text-xs text-[#5B6170]">Baseline Score</div>
-                  <div className="mt-1 font-mono-num text-2xl font-semibold">{result.baseline_score}%</div>
+                <div className="rounded-md bg-[#F7F8F5] p-4">
+                  <div className="text-xs text-[#68736D]">Baseline Score</div>
+                  <div className="mt-1 tabular-nums text-2xl font-semibold">{result.baseline_score}%</div>
                 </div>
-                <div className="rounded-xl bg-[#F7F5F0] p-4">
-                  <div className="text-xs text-[#5B6170]">Post-Guidance Score</div>
-                  <div className="mt-1 font-mono-num text-2xl font-semibold text-[#0F766E]">
+                <div className="rounded-md bg-[#F7F8F5] p-4">
+                  <div className="text-xs text-[#68736D]">Post-Guidance Score</div>
+                  <div className="mt-1 tabular-nums text-2xl font-semibold text-[#183D36]">
                     {result.post_guidance_score}%
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F7F5F0] p-4">
-                  <div className="text-xs text-[#5B6170]">Learning Growth</div>
-                  <div className="mt-1 font-mono-num text-2xl font-semibold text-[#0F766E]">
+                <div className="rounded-md bg-[#F7F8F5] p-4">
+                  <div className="text-xs text-[#68736D]">Learning Growth</div>
+                  <div className="mt-1 tabular-nums text-2xl font-semibold text-[#183D36]">
                     {result.learning_improvement >= 0 ? `+${result.learning_improvement}` : result.learning_improvement} pts
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F7F5F0] p-4">
-                  <div className="text-xs text-[#5B6170]">Feedback Transfer</div>
-                  <div className="mt-1 font-mono-num text-2xl font-semibold">
+                <div className="rounded-md bg-[#F7F8F5] p-4">
+                  <div className="text-xs text-[#68736D]">Feedback Transfer</div>
+                  <div className="mt-1 tabular-nums text-2xl font-semibold">
                     {result.feedback_transfer_score}%
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setStage(1)}
-                className="rounded-lg border border-[#D4CEC3] px-4 py-2 text-xs font-semibold text-[#141824]"
+                className="rounded-lg border border-[#C3C8C3] px-4 py-2 text-xs font-semibold text-[#183D36]"
               >
                 Retake / Test Another Faculty Style
               </button>

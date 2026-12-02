@@ -1,15 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  BarChart3,
-  BookOpen,
-  Compass,
-  FlaskConical,
-  Grid3X3,
-  Home,
-  Layers,
-  ShieldCheck,
-  Sliders,
-} from 'lucide-react';
 import { api } from './api';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AllocationResults } from './components/AllocationResults';
@@ -30,16 +19,19 @@ import type {
   WeightConfig,
 } from './types';
 
-const TABS = [
-  { id: 'home', label: 'Overview', icon: Home },
-  { id: 'student', label: 'Student Portal', icon: BookOpen },
-  { id: 'assessment', label: 'Dynamic Assessment', icon: Layers },
-  { id: 'faculty', label: 'Faculty Portal', icon: Compass },
-  { id: 'admin', label: 'Admin Control', icon: Sliders },
-  { id: 'matrix', label: 'Compatibility Matrix', icon: Grid3X3 },
-  { id: 'results', label: 'Allocation Dossier', icon: ShieldCheck },
-  { id: 'analytics', label: 'Analytics & Fairness', icon: BarChart3 },
-  { id: 'simulation', label: 'What-If Simulation', icon: FlaskConical },
+const PORTAL_NAV = [
+  { id: 'home', label: 'Institutional Home', icon: 'home' },
+  { id: 'student', label: 'Student Portal', icon: 'school' },
+  { id: 'assessment', label: 'Dynamic Assessment', icon: 'assignment' },
+  { id: 'faculty', label: 'Faculty Portal', icon: 'groups' },
+];
+
+const OPS_NAV = [
+  { id: 'admin', label: 'Admin Operations', icon: 'tune' },
+  { id: 'matrix', label: 'Compatibility Matrix', icon: 'grid_on' },
+  { id: 'results', label: 'Allocation Dossier', icon: 'fact_check' },
+  { id: 'analytics', label: 'Fairness & Analytics', icon: 'bar_chart' },
+  { id: 'simulation', label: 'What-If Simulation', icon: 'science' },
 ];
 
 export default function App() {
@@ -62,7 +54,7 @@ export default function App() {
     student_preference_w: 0.05,
   });
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
-  const [selectedStudentId, setSelectedStudentId] = useState<string>('ST101');
+  const [selectedStudentId, setSelectedStudentId] = useState<string>('S001');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,13 +74,16 @@ export default function App() {
       setAllocation(a);
       setWeights(w);
       setAuditLogs(logs);
+      if (s.length > 0 && !s.some((st) => st.student_id === selectedStudentId)) {
+        setSelectedStudentId(s[0].student_id);
+      }
       setError(null);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedStudentId]);
 
   useEffect(() => {
     loadAll();
@@ -111,35 +106,175 @@ export default function App() {
     await loadAll();
   };
 
-  return (
-    <div className="min-h-screen bg-[#F7F5F0] text-[#141824]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E5E0D8] bg-[#F7F5F0]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#141824] font-display text-lg font-bold text-white">
-              G
+  const currentTabMeta =
+    [...PORTAL_NAV, ...OPS_NAV].find((t) => t.id === activeTab) || PORTAL_NAV[0];
+
+  // Institutional Homepage uses Stitch's top navigation bar
+  if (activeTab === 'home') {
+    return (
+      <div className="min-h-screen flex flex-col bg-background text-text-primary font-body">
+        <header className="bg-surface border-b border-border sticky top-0 z-20">
+          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-8">
+              <button
+                onClick={() => setActiveTab('home')}
+                className="flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <div className="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    account_tree
+                  </span>
+                </div>
+                <span className="text-[16px] font-semibold tracking-tight text-text-primary">
+                  GuideWise
+                </span>
+              </button>
+              <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium text-text-secondary">
+                {[...PORTAL_NAV.slice(1), ...OPS_NAV.slice(0, 3)].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className="px-3 py-1.5 rounded-md hover:bg-surface-subtle hover:text-text-primary transition-colors"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
             </div>
-            <div>
-              <div className="font-display text-lg font-semibold leading-none text-[#141824]">
-                GuideWise AI
-              </div>
-              <div className="text-[11px] text-[#5B6170]">
-                Evidence-Based Faculty Allocation · 30% Profile / 70% Evidence
-              </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  setRole('student');
+                  setActiveTab('student');
+                }}
+                className="px-3 py-1.5 rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary hover:bg-surface-subtle"
+              >
+                Student Portal
+              </button>
+              <button
+                onClick={() => {
+                  setRole('admin');
+                  setActiveTab('admin');
+                }}
+                className="px-3.5 py-1.5 rounded-md bg-primary text-on-primary text-[13px] font-medium hover:bg-primary-hover"
+              >
+                Admin Operations
+              </button>
             </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-[#5B6170]">Role:</span>
+        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+          {error && (
+            <div className="mb-6 rounded-md border border-error/30 bg-error-container px-4 py-3 text-[13px] text-error">
+              Backend connection error: {error}
+            </div>
+          )}
+          <HomeOverview
+            allocation={allocation}
+            onSelectRole={(r, tab) => {
+              setRole(r);
+              setActiveTab(tab);
+            }}
+            onNavigate={setActiveTab}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // All Portal & Operations views use Stitch's 240px Dark Forest Sidebar (#142722)
+  return (
+    <div className="min-h-screen flex bg-background text-text-primary font-body">
+      <aside className="w-[240px] shrink-0 bg-sidebar text-on-sidebar border-r border-sidebar-border flex flex-col justify-between">
+        <div>
+          <div className="h-16 px-4 border-b border-sidebar-border flex items-center justify-between">
+            <button
+              onClick={() => setActiveTab('home')}
+              className="flex items-center gap-2 text-left"
+            >
+              <div className="w-7 h-7 rounded-md bg-accent text-on-accent flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  account_tree
+                </span>
+              </div>
+              <span className="text-[15px] font-semibold tracking-tight text-on-sidebar">
+                GuideWise
+              </span>
+            </button>
+          </div>
+
+          <div className="p-3 space-y-5">
+            <div>
+              <div className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">
+                Portals
+              </div>
+              <nav className="space-y-0.5">
+                {PORTAL_NAV.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors ${
+                        active
+                          ? 'bg-sidebar-active text-on-sidebar'
+                          : 'text-sidebar-muted hover:bg-sidebar-active/50 hover:text-on-sidebar'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div>
+              <div className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">
+                Matching &amp; Audit
+              </div>
+              <nav className="space-y-0.5">
+                {OPS_NAV.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors ${
+                        active
+                          ? 'bg-sidebar-active text-on-sidebar'
+                          : 'text-sidebar-muted hover:bg-sidebar-active/50 hover:text-on-sidebar'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        {/* Role Switcher Footer */}
+        <div className="p-3 border-t border-sidebar-border space-y-2">
+          <div className="text-[11px] uppercase tracking-wider text-sidebar-muted px-1">
+            Active Persona
+          </div>
+          <div className="grid grid-cols-3 gap-1">
             {(['student', 'faculty', 'admin'] as UserRole[]).map((r) => (
               <button
                 key={r}
                 onClick={() => setRole(r)}
-                className={`rounded-md px-2.5 py-1 font-semibold capitalize transition ${
+                className={`py-1 rounded-sm text-[11px] font-medium capitalize transition-colors ${
                   role === r
-                    ? 'bg-[#141824] text-white'
-                    : 'border border-[#D4CEC3] bg-white text-[#5B6170] hover:text-[#141824]'
+                    ? 'bg-accent text-on-accent'
+                    : 'bg-sidebar-active/40 text-sidebar-muted hover:text-on-sidebar'
                 }`}
               >
                 {r}
@@ -147,120 +282,115 @@ export default function App() {
             ))}
           </div>
         </div>
+      </aside>
 
-        {/* 9-Screen Navigation Strip */}
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-[#0F766E] text-white'
-                    : 'text-[#5B6170] hover:bg-white hover:text-[#141824]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
-      </header>
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {error && (
-          <div className="mb-6 rounded-xl border border-[#C2410C]/30 bg-[#C2410C]/10 p-4 text-sm text-[#C2410C]">
-            Backend connection error: {error}. Make sure FastAPI is running on port 8000.
+      {/* Main Content Shell */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 bg-surface border-b border-border px-6 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[14px]">
+            <span className="text-text-secondary">GuideWise</span>
+            <span className="text-text-secondary">/</span>
+            <span className="font-semibold text-text-primary">{currentTabMeta.label}</span>
           </div>
-        )}
-
-        {loading ? (
-          <div className="rounded-2xl border border-[#E5E0D8] bg-white p-12 text-center text-sm text-[#5B6170]">
-            Loading GuideWise AI engines &amp; compatibility matrix...
+          <div className="flex items-center gap-3 text-[12px] text-text-secondary tabular-nums">
+            <span>
+              Cohort: <strong className="text-text-primary">{students.length}</strong> students
+            </span>
+            <span>·</span>
+            <span>
+              Faculty: <strong className="text-text-primary">{faculty.length}</strong>
+            </span>
+            {allocation && (
+              <>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 rounded-sm bg-primary-container px-2 py-0.5 text-[11px] font-medium text-primary">
+                  Run {allocation.run_id} ({allocation.kpis.allocated_count}/{allocation.kpis.total_students})
+                </span>
+              </>
+            )}
           </div>
-        ) : (
-          <>
-            {activeTab === 'home' && (
-              <HomeOverview
-                allocation={allocation}
-                onSelectRole={(r, tab) => {
-                  setRole(r);
-                  setActiveTab(tab);
-                }}
-                onNavigate={setActiveTab}
-              />
-            )}
-            {activeTab === 'student' && (
-              <StudentPortal
-                students={students}
-                faculty={faculty}
-                selectedStudentId={selectedStudentId}
-                onSelectStudent={setSelectedStudentId}
-                onRefresh={loadAll}
-                onStartAssessment={(id) => {
-                  setSelectedStudentId(id);
-                  setActiveTab('assessment');
-                }}
-                assignments={allocation?.assignments || []}
-              />
-            )}
-            {activeTab === 'assessment' && (
-              <AssessmentScreen
-                students={students}
-                faculty={faculty}
-                selectedStudentId={selectedStudentId}
-                onSelectStudent={setSelectedStudentId}
-                onAssessmentComplete={async () => {
-                  await api.runAllocation(weights);
-                  await loadAll();
-                }}
-              />
-            )}
-            {activeTab === 'faculty' && (
-              <FacultyPortal
-                faculty={faculty}
-                assignments={allocation?.assignments || []}
-                onRefresh={loadAll}
-              />
-            )}
-            {activeTab === 'admin' && (
-              <AdminDashboard
-                allocation={allocation}
-                weights={weights}
-                auditLogs={auditLogs}
-                onWeightsChange={setWeights}
-                onRunAllocation={handleRunAllocation}
-                onApprove={handleApprove}
-                onReset={handleReset}
-                onRefresh={loadAll}
-              />
-            )}
-            {activeTab === 'matrix' && (
-              <CompatibilityMatrix students={students} faculty={faculty} matrix={matrix} />
-            )}
-            {activeTab === 'results' && (
-              <AllocationResults
-                allocation={allocation}
-                faculty={faculty}
-                onRefresh={loadAll}
-              />
-            )}
-            {activeTab === 'analytics' && <AnalyticsDashboard allocation={allocation} />}
-            {activeTab === 'simulation' && (
-              <SimulationScreen
-                originalAllocation={allocation}
-                faculty={faculty}
-                weights={weights}
-              />
-            )}
-          </>
-        )}
-      </main>
+        </header>
+
+        <main className="flex-1 p-6 max-w-7xl w-full mx-auto">
+          {error && (
+            <div className="mb-6 rounded-md border border-error/30 bg-error-container px-4 py-3 text-[13px] text-error">
+              Backend connection error: {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="rounded-md border border-border bg-surface p-12 text-center text-[13px] text-text-secondary">
+              Loading GuideWise allocation engine...
+            </div>
+          ) : (
+            <>
+              {activeTab === 'student' && (
+                <StudentPortal
+                  students={students}
+                  faculty={faculty}
+                  selectedStudentId={selectedStudentId}
+                  onSelectStudent={setSelectedStudentId}
+                  onRefresh={loadAll}
+                  onStartAssessment={(id) => {
+                    setSelectedStudentId(id);
+                    setActiveTab('assessment');
+                  }}
+                  assignments={allocation?.assignments || []}
+                />
+              )}
+              {activeTab === 'assessment' && (
+                <AssessmentScreen
+                  students={students}
+                  faculty={faculty}
+                  selectedStudentId={selectedStudentId}
+                  onSelectStudent={setSelectedStudentId}
+                  onAssessmentComplete={async () => {
+                    await api.runAllocation(weights);
+                    await loadAll();
+                  }}
+                />
+              )}
+              {activeTab === 'faculty' && (
+                <FacultyPortal
+                  faculty={faculty}
+                  assignments={allocation?.assignments || []}
+                  onRefresh={loadAll}
+                />
+              )}
+              {activeTab === 'admin' && (
+                <AdminDashboard
+                  allocation={allocation}
+                  weights={weights}
+                  auditLogs={auditLogs}
+                  onWeightsChange={setWeights}
+                  onRunAllocation={handleRunAllocation}
+                  onApprove={handleApprove}
+                  onReset={handleReset}
+                  onRefresh={loadAll}
+                />
+              )}
+              {activeTab === 'matrix' && (
+                <CompatibilityMatrix students={students} faculty={faculty} matrix={matrix} />
+              )}
+              {activeTab === 'results' && (
+                <AllocationResults
+                  allocation={allocation}
+                  faculty={faculty}
+                  onRefresh={loadAll}
+                />
+              )}
+              {activeTab === 'analytics' && <AnalyticsDashboard allocation={allocation} />}
+              {activeTab === 'simulation' && (
+                <SimulationScreen
+                  originalAllocation={allocation}
+                  faculty={faculty}
+                  weights={weights}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
