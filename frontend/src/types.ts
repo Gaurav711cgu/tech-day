@@ -28,6 +28,8 @@ export interface Faculty {
   available: boolean;
   availability_slot: string;
   guidance_samples: Record<string, string>;
+  preferred_students: string[];
+  rejected_students: string[];
 }
 
 export interface QuestionItem {
@@ -136,6 +138,8 @@ export interface AllocationExplanation {
   unallocated_reason?: string | null;
   unallocated_code?: string | null;
   suggested_remedy?: string | null;
+  waitlist_rank?: number | null;
+  waitlist_target_faculty?: string | null;
   is_override: boolean;
   override_reason?: string | null;
 }
@@ -169,6 +173,16 @@ export interface AllocationKPIs {
   worst_preference_rank?: number | null;
   top1_satisfaction_pct: number;
   top3_satisfaction_pct: number;
+  group_fairness: Array<{
+    band: string;
+    count: number;
+    allocated: number;
+    allocation_rate_pct: number;
+    top3_satisfaction_pct: number;
+  }>;
+  group_allocation_gap_pct: number;
+  group_top3_gap_pct: number;
+  waitlist_count: number;
   explainable_pct: number;
 }
 

@@ -96,6 +96,8 @@ def _check_eligibility(student: Student, faculty: Faculty) -> Tuple[bool, Option
         return False, f"{faculty.name} is currently unavailable/inactive (BR-03)."
     if faculty.max_capacity <= 0:
         return False, f"{faculty.name} has 0 available capacity (BR-02)."
+    if student.student_id in faculty.rejected_students:
+        return False, f"{faculty.name} declined/rejected {student.student_id} (Faculty Preference)."
 
     eligible_lower = {d.strip().lower() for d in faculty.eligible_domains + faculty.expertise_areas if d.strip()}
     student_domains = {

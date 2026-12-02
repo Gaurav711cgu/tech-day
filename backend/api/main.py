@@ -255,7 +255,7 @@ def patch_faculty(faculty_id: str, updates: Dict[str, object]) -> Faculty:
     if idx is None:
         raise HTTPException(status_code=404, detail=f"Faculty {faculty_id} not found")
     current = store.faculty[idx].model_dump()
-    for k in ("available", "max_capacity", "mentoring_style", "expertise_areas", "eligible_domains", "availability_slot", "guidance_samples"):
+    for k in ("available", "max_capacity", "mentoring_style", "expertise_areas", "eligible_domains", "availability_slot", "guidance_samples", "preferred_students", "rejected_students"):
         if k in updates:
             current[k] = updates[k]
     updated = Faculty(**current)

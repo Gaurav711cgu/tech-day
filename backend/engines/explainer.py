@@ -233,6 +233,17 @@ def build_allocation_run_result(
         for s in students
     ]
 
+    # Assign structured waitlist rank & target faculty for unmatched students
+    student_map = {s.student_id: s for s in students}
+    unmatched = [e for e in explanations if e.assigned_faculty_id is None]
+    unmatched.sort(key=lambda e: student_map[e.student_id].cgpa, reverse=True)
+    for w_idx, e in enumerate(unmatched, start=1):
+        e.waitlist_rank = w_idx
+        if e.alternatives:
+            e.waitlist_target_faculty = str(e.alternatives[0].get("faculty_name") or e.alternatives[0].get("faculty_id"))
+        else:
+            e.waitlist_target_faculty = "Any newly added domain faculty"
+
     workloads: List[FacultyWorkload] = []
     utilizations: List[float] = []
     cap_violations = 0
@@ -288,6 +299,41 @@ def build_allocation_run_result(
     seen_students = [e.student_id for e in explanations]
     duplicate_assignments = len(seen_students) - len(set(seen_students))
 
+    # Group fairness across CGPA bands
+    bands = [
+        ("High CGPA (>= 8.5)", lambda s: s.cgpa >= 8.5),
+        ("Mid CGPA (7.5 - 8.49)", lambda s: 7.5 <= s.cgpa < 8.5),
+        ("Support Band (< 7.5)", lambda s: s.cgpa < 7.5),
+    ]
+    exp_by_sid = {e.student_id: e for e in explanations}
+    group_fairness: List[Dict[str, object]] = []
+    alloc_rates: List[float] = []
+    top3_rates: List[float] = []
+    for label, pred in bands:
+        grp_students = [s for s in students if pred(s)]
+        if not grp_students:
+            continue
+        grp_exps = [exp_by_sid[s.student_id] for s in grp_students]
+        grp_alloc = [e for e in grp_exps if e.assigned_faculty_id is not None]
+        alloc_rate = round((len(grp_alloc) / len(grp_students)) * 100.0, 1)
+        grp_top3 = sum(
+            1 for e in grp_alloc if e.preference_rank is not None and e.preference_rank <= 3
+        )
+        top3_rate = round((grp_top3 / len(grp_alloc)) * 100.0, 1) if grp_alloc else 0.0
+        alloc_rates.append(alloc_rate)
+        top3_rates.append(top3_rate)
+        group_fairness.append(
+            {
+                "band": label,
+                "count": len(grp_students),
+                "allocated": len(grp_alloc),
+                "allocation_rate_pct": alloc_rate,
+                "top3_satisfaction_pct": top3_rate,
+            }
+        )
+    group_alloc_gap = round(max(alloc_rates) - min(alloc_rates), 1) if len(alloc_rates) >= 2 else 0.0
+    group_top3_gap = round(max(top3_rates) - min(top3_rates), 1) if len(top3_rates) >= 2 else 0.0
+
     kpis = AllocationKPIs(
         total_students=len(students),
         total_faculty=len(faculty_list),
@@ -307,6 +353,10 @@ def build_allocation_run_result(
         worst_preference_rank=worst_rank,
         top1_satisfaction_pct=top1_pct,
         top3_satisfaction_pct=top3_pct,
+        group_fairness=group_fairness,
+        group_allocation_gap_pct=group_alloc_gap,
+        group_top3_gap_pct=group_top3_gap,
+        waitlist_count=len(unmatched),
         explainable_pct=100.0 if explanations else 0.0,
     )
 

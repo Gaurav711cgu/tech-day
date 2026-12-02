@@ -74,6 +74,55 @@ export const AnalyticsDashboard: React.FC<Props> = ({ allocation }) => {
         </div>
       </section>
 
+      {/* Group Fairness Across CGPA Bands */}
+      {kpis.group_fairness && kpis.group_fairness.length > 0 && (
+        <section className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-semibold text-[#183D36]">
+                Group Fairness Audit (Across CGPA Bands)
+              </h3>
+              <p className="text-xs text-[#68736D]">
+                Verifies that allocation rate and Top-3 preference satisfaction remain balanced across academic bands (Min-Guarantee floor: 55.0%).
+              </p>
+            </div>
+            <div className="flex gap-2 text-xs tabular-nums">
+              <span className="rounded-sm bg-[#EDF2ED] px-2.5 py-1 font-medium text-[#183D36]">
+                Alloc Gap: {kpis.group_allocation_gap_pct}%
+              </span>
+              <span className="rounded-sm bg-[#EDF2ED] px-2.5 py-1 font-medium text-[#183D36]">
+                Top-3 Gap: {kpis.group_top3_gap_pct}%
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E1E5E0] bg-[#F7F8F5] text-[#68736D]">
+                  <th className="px-4 py-2.5 font-semibold">CGPA Band</th>
+                  <th className="px-4 py-2.5 font-semibold">Students</th>
+                  <th className="px-4 py-2.5 font-semibold">Allocated</th>
+                  <th className="px-4 py-2.5 font-semibold">Allocation Rate</th>
+                  <th className="px-4 py-2.5 font-semibold">Top-3 Pref Satisfaction</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E1E5E0] tabular-nums">
+                {kpis.group_fairness.map((g) => (
+                  <tr key={g.band}>
+                    <td className="px-4 py-2.5 font-semibold text-[#183D36]">{g.band}</td>
+                    <td className="px-4 py-2.5">{g.count}</td>
+                    <td className="px-4 py-2.5">{g.allocated}</td>
+                    <td className="px-4 py-2.5 font-semibold text-[#183D36]">{g.allocation_rate_pct}%</td>
+                    <td className="px-4 py-2.5">{g.top3_satisfaction_pct}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {/* Faculty Workload Distribution */}
       <section className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4">
         <div className="flex items-center justify-between">

@@ -73,7 +73,9 @@ export const AllocationResults: React.FC<Props> = ({ allocation, faculty, onRefr
                         {a.preference_rank ? ` (Pref #${a.preference_rank})` : ' (Alternative)'}
                       </>
                     ) : (
-                      <span className="font-semibold text-[#B42318]">Unallocated</span>
+                      <span className="font-semibold text-[#B42318]">
+                        Waitlist #{a.waitlist_rank ?? '—'}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -133,6 +135,12 @@ export const AllocationResults: React.FC<Props> = ({ allocation, faculty, onRefr
                   <div className="text-xs font-medium text-[#183D36]">
                     <span className="font-semibold">Suggested Remedy: </span>
                     {selected.suggested_remedy}
+                  </div>
+                )}
+                {selected.waitlist_rank && (
+                  <div className="rounded-sm bg-white px-3 py-2 text-xs text-[#202522] border border-[#E1E5E0]">
+                    <span className="font-semibold">Waitlist Position #{selected.waitlist_rank}:</span>{' '}
+                    Queued for <span className="font-semibold">{selected.waitlist_target_faculty}</span> if a seat opens.
                   </div>
                 )}
               </div>

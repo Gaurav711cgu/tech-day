@@ -62,6 +62,8 @@ class FacultyCreate(BaseModel):
     available: bool = True
     availability_slot: str = "Morning"
     guidance_samples: Dict[str, str] = Field(default_factory=dict)
+    preferred_students: List[str] = Field(default_factory=list)
+    rejected_students: List[str] = Field(default_factory=list)
 
 
 class Faculty(FacultyCreate):
@@ -181,6 +183,8 @@ class AllocationExplanation(BaseModel):
     unallocated_reason: Optional[str] = None
     unallocated_code: Optional[str] = None
     suggested_remedy: Optional[str] = None
+    waitlist_rank: Optional[int] = None
+    waitlist_target_faculty: Optional[str] = None
     is_override: bool = False
     override_reason: Optional[str] = None
 
@@ -214,6 +218,10 @@ class AllocationKPIs(BaseModel):
     worst_preference_rank: Optional[int] = None
     top1_satisfaction_pct: float = 0.0
     top3_satisfaction_pct: float = 0.0
+    group_fairness: List[Dict[str, object]] = Field(default_factory=list)
+    group_allocation_gap_pct: float = 0.0
+    group_top3_gap_pct: float = 0.0
+    waitlist_count: int = 0
     explainable_pct: float
 
 

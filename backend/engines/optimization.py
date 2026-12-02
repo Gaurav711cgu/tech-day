@@ -13,6 +13,7 @@ def solve_fair_allocation(
     matrix: List[PairwiseCompatibility],
     use_hybrid: bool = True,
     workload_balance_weight: float = 18.0,
+    min_score_threshold: float = 55.0,
 ) -> Dict[str, Optional[str]]:
     """
     Solve capacity-constrained, fairness-aware student-faculty allocation via SciPy MILP.
@@ -59,6 +60,11 @@ def solve_fair_allocation(
         p = pair_lookup[(s.student_id, f.faculty_id)]
         score = p.hybrid_score if use_hybrid else p.profile_score
 
+        # Minimum-guarantee quality floor: heavily penalize assignments below threshold when better options exist
+        floor_penalty = -500.0 if score < min_score_threshold else 0.0
+        # Mutual preference bonus when faculty explicitly accepted/prioritized this student
+        fac_pref_bonus = 8.0 if s.student_id in f.preferred_students else 0.0
+
         # Deterministic tie-breaker: preference rank + small index epsilon
         if f.faculty_id in s.ranked_preferences:
             pref_bonus = max(0.0, 0.5 - 0.1 * s.ranked_preferences.index(f.faculty_id))
@@ -66,8 +72,8 @@ def solve_fair_allocation(
             pref_bonus = 0.0
         tie_break = pref_bonus - (fi * 1e-4) - (si * 1e-6)
 
-        # Maximize (1000 + score + tie_break) => minimize negative
-        c[k] = -(1000.0 + score + tie_break)
+        # Maximize (1000 + score + fac_pref_bonus + floor_penalty + tie_break) => minimize negative
+        c[k] = -(1000.0 + score + fac_pref_bonus + floor_penalty + tie_break)
 
     # Penalize max utilization ratio to balance workload across faculty
     c[u_idx] = workload_balance_weight

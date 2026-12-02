@@ -16,6 +16,8 @@ export const FacultyPortal: React.FC<Props> = ({ faculty, assignments, onRefresh
   const [available, setAvailable] = useState<boolean>(current?.available ?? true);
   const [style, setStyle] = useState<Faculty['mentoring_style']>(current?.mentoring_style || 'Structured');
   const [expertise, setExpertise] = useState<string>(current?.expertise_areas.join(', ') || '');
+  const [preferredIds, setPreferredIds] = useState<string>(current?.preferred_students?.join(', ') || '');
+  const [rejectedIds, setRejectedIds] = useState<string>(current?.rejected_students?.join(', ') || '');
   const [guidanceText, setGuidanceText] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -26,6 +28,8 @@ export const FacultyPortal: React.FC<Props> = ({ faculty, assignments, onRefresh
     setAvailable(current.available);
     setStyle(current.mentoring_style);
     setExpertise(current.expertise_areas.join(', '));
+    setPreferredIds((current.preferred_students || []).join(', '));
+    setRejectedIds((current.rejected_students || []).join(', '));
     const firstDomain = Object.keys(current.guidance_samples)[0] || current.eligible_domains[0] || '';
     setGuidanceText(current.guidance_samples[firstDomain] || '');
     setMsg(null);
@@ -42,6 +46,8 @@ export const FacultyPortal: React.FC<Props> = ({ faculty, assignments, onRefresh
         available,
         mentoring_style: style,
         expertise_areas: expertise.split(',').map((x) => x.trim()).filter(Boolean),
+        preferred_students: preferredIds.split(',').map((x) => x.trim()).filter(Boolean),
+        rejected_students: rejectedIds.split(',').map((x) => x.trim()).filter(Boolean),
         guidance_samples: { ...current.guidance_samples, [firstDomain]: guidanceText },
       });
       await onRefresh();
@@ -126,6 +132,31 @@ export const FacultyPortal: React.FC<Props> = ({ faculty, assignments, onRefresh
                 onChange={(e) => setExpertise(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
               />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-[#68736D]">
+                  Accepted / Preferred Student IDs (+8 bonus)
+                </label>
+                <input
+                  value={preferredIds}
+                  onChange={(e) => setPreferredIds(e.target.value)}
+                  placeholder="e.g. S001, S004"
+                  className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#68736D]">
+                  Rejected / Declined Student IDs (blocked)
+                </label>
+                <input
+                  value={rejectedIds}
+                  onChange={(e) => setRejectedIds(e.target.value)}
+                  placeholder="e.g. S012"
+                  className="mt-1 w-full rounded-lg border border-[#C3C8C3] px-3 py-2 text-sm"
+                />
+              </div>
             </div>
 
             <div>
