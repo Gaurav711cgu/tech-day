@@ -7,6 +7,7 @@ import { AssessmentScreen } from './components/AssessmentScreen';
 import { CompatibilityMatrix } from './components/CompatibilityMatrix';
 import { FacultyPortal } from './components/FacultyPortal';
 import { HomeOverview } from './components/HomeOverview';
+import { ScoringArchitecture } from './components/ScoringArchitecture';
 import { SimulationScreen } from './components/SimulationScreen';
 import { StudentPortal } from './components/StudentPortal';
 import type {
@@ -27,6 +28,7 @@ const PORTAL_NAV = [
 ];
 
 const OPS_NAV = [
+  { id: 'architecture', label: 'Scoring & Architecture', icon: 'account_tree' },
   { id: 'admin', label: 'Admin Operations', icon: 'tune' },
   { id: 'matrix', label: 'Compatibility Matrix', icon: 'grid_on' },
   { id: 'results', label: 'Allocation Dossier', icon: 'fact_check' },
@@ -355,6 +357,14 @@ export default function App() {
                   faculty={faculty}
                   assignments={allocation?.assignments || []}
                   onRefresh={loadAll}
+                />
+              )}
+              {activeTab === 'architecture' && (
+                <ScoringArchitecture
+                  students={students}
+                  faculty={faculty}
+                  matrix={matrix}
+                  allocation={allocation}
                 />
               )}
               {activeTab === 'admin' && (
