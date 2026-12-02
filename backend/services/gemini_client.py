@@ -10,6 +10,7 @@ import httpx
 from backend.domain.models import AllocationExplanation, Faculty, SimulationRequest, WeightConfig
 
 ENV_FILE = Path(__file__).resolve().parent.parent.parent / ".env"
+_EMBEDDING_CACHE: Dict[str, List[float]] = {}
 
 
 def _get_gemini_config() -> Tuple[str, str]:
@@ -31,6 +32,38 @@ def _get_gemini_config() -> Tuple[str, str]:
 def is_gemini_configured() -> bool:
     api_key, _ = _get_gemini_config()
     return bool(api_key and api_key != "your_gemini_api_key_here")
+
+
+def get_text_embeddings(texts: List[str]) -> Dict[str, List[float]]:
+    """Batch-embed unique non-empty texts via gemini-embedding-001 with in-memory caching."""
+    unique = [t.strip() for t in dict.fromkeys(texts) if t and t.strip()]
+    missing = [t for t in unique if t not in _EMBEDDING_CACHE]
+    api_key, _ = _get_gemini_config()
+
+    if missing and api_key and api_key != "your_gemini_api_key_here":
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents?key={api_key}"
+        # Batch in chunks of 80
+        for i in range(0, len(missing), 80):
+            chunk = missing[i : i + 80]
+            requests_payload = [
+                {
+                    "model": "models/gemini-embedding-001",
+                    "content": {"parts": [{"text": txt}]},
+                }
+                for txt in chunk
+            ]
+            try:
+                resp = httpx.post(url, json={"requests": requests_payload}, timeout=20.0)
+                resp.raise_for_status()
+                embs = resp.json().get("embeddings", [])
+                for txt, emb in zip(chunk, embs):
+                    vals = emb.get("values")
+                    if vals:
+                        _EMBEDDING_CACHE[txt] = vals
+            except Exception:
+                break
+
+    return {t: _EMBEDDING_CACHE[t] for t in unique if t in _EMBEDDING_CACHE}
 
 
 def _call_gemini(prompt: str, response_mime_type: str = "text/plain") -> Optional[str]:

@@ -100,8 +100,11 @@ def health() -> Dict[str, str]:
 
 
 @app.get("/system/ai-status")
-def ai_status() -> Dict[str, bool]:
-    return {"gemini_configured": is_gemini_configured()}
+def ai_status() -> Dict[str, object]:
+    return {
+        "gemini_configured": is_gemini_configured(),
+        "embedding_model": "gemini-embedding-001 (3072-dim)" if is_gemini_configured() else "tfidf-fallback",
+    }
 
 
 @app.post("/auth/login", response_model=LoginResponse)
@@ -709,7 +712,7 @@ def get_assumptions() -> Dict[str, object]:
         "evidence_definition": "Pre-allocation micro-trial (Baseline -> Faculty Guidance -> Retest -> Transfer). For CSV-imported cohorts without quiz columns, deterministic seed=42 pre-trial scores are generated for baseline simulation.",
         "cold_start_policy": "Students without completed assessments receive a neutral 55.0 evidence baseline and are flagged low_confidence=True (never penalized with 0, BR-08).",
         "academic_standing_policy": "CGPA is recorded on student profiles for advisor visibility but is NOT used as a hard priority gate to avoid disadvantaging high-growth students.",
-        "matching_method": "TF-IDF cosine similarity with academic acronym expansion (ML, DL, CV, NLP, AI, IoT) + token overlap.",
+        "matching_method": "Dense semantic embeddings (gemini-embedding-001, 3072-dim) with automatic TF-IDF + acronym fallback.",
         "optimization_objective": "Two-tier SciPy MILP: (1) Maximize allocated count, (2) Maximize sum(compatibility) - 18.0 * max_faculty_utilization + deterministic preference tie-break.",
     }
 

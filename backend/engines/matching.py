@@ -12,6 +12,7 @@ from backend.domain.models import (
     Student,
     WeightConfig,
 )
+from backend.services.gemini_client import get_text_embeddings
 
 
 _TERM_EXPANSIONS = {
@@ -33,12 +34,29 @@ def _expand_terms(text: str) -> str:
     return " ".join(expanded)
 
 
-def _compute_tfidf_similarity(text_a: str, text_b: str) -> float:
-    """Compute TF-IDF cosine similarity with academic acronym expansion scaled to [0, 100]."""
-    a = _expand_terms((text_a or "").strip())
-    b = _expand_terms((text_b or "").strip())
-    if not a or not b:
+def _compute_text_similarity(
+    text_a: str,
+    text_b: str,
+    embeddings: Optional[Dict[str, List[float]]] = None,
+) -> float:
+    """Compute semantic embedding cosine similarity (gemini-embedding-001) or TF-IDF fallback, scaled to [0, 100]."""
+    a_raw = (text_a or "").strip()
+    b_raw = (text_b or "").strip()
+    if not a_raw or not b_raw:
         return 0.0
+
+    if embeddings and a_raw in embeddings and b_raw in embeddings:
+        va = np.array(embeddings[a_raw], dtype=float)
+        vb = np.array(embeddings[b_raw], dtype=float)
+        denom = float(np.linalg.norm(va) * np.linalg.norm(vb))
+        if denom > 0.0:
+            cos = float(np.dot(va, vb) / denom)
+            # Gemini embeddings typically range ~0.50 (unrelated) to ~0.90+ (strong match)
+            scaled = ((cos - 0.45) / 0.45) * 100.0
+            return round(min(100.0, max(0.0, scaled)), 2)
+
+    a = _expand_terms(a_raw)
+    b = _expand_terms(b_raw)
     try:
         vec = TfidfVectorizer(stop_words="english")
         tfidf = vec.fit_transform([a, b])
@@ -111,19 +129,20 @@ def compute_pairwise_compatibility(
     faculty: Faculty,
     evidences: List[FacultyAssessmentEvidence],
     weights: WeightConfig,
+    embeddings: Optional[Dict[str, List[float]]] = None,
 ) -> PairwiseCompatibility:
     """Compute 8-metric hybrid compatibility score between student i and faculty j."""
     eligible, ineligible_reason = _check_eligibility(student, faculty)
 
     # 1. Traditional Profile Metrics
-    # Faculty expertise: overlap of student domain/interest/claimed skills vs faculty expertise + TF-IDF
-    student_text = f"{student.project_domain} {student.project_interest} {' '.join(student.claimed_skills)} {student.project_description}"
-    faculty_text = f"{' '.join(faculty.eligible_domains)} {' '.join(faculty.expertise_areas)}"
-    tfidf_sim = _compute_tfidf_similarity(student_text, faculty_text)
+    # Faculty expertise: semantic embedding (or TF-IDF) + skill overlap
+    student_text = f"{student.project_domain} {student.project_interest} {' '.join(student.claimed_skills)} {student.project_description}".strip()
+    faculty_text = f"{' '.join(faculty.eligible_domains)} {' '.join(faculty.expertise_areas)}".strip()
+    semantic_sim = _compute_text_similarity(student_text, faculty_text, embeddings)
     skill_overlap = _token_overlap_score(
         student.claimed_skills + [student.project_interest], faculty.expertise_areas
     )
-    faculty_expertise_score = round(min(100.0, 0.45 * tfidf_sim + 0.55 * skill_overlap + (20.0 if eligible else 0.0)), 2)
+    faculty_expertise_score = round(min(100.0, 0.55 * semantic_sim + 0.45 * skill_overlap + (15.0 if eligible else 0.0)), 2)
 
     # Project domain compatibility
     domain_exact = student.project_domain.strip().lower() in {
@@ -132,7 +151,7 @@ def compute_pairwise_compatibility(
     project_domain_score = 100.0 if domain_exact else 25.0
 
     # Student interest alignment
-    interest_sim = _compute_tfidf_similarity(student.project_interest, faculty_text)
+    interest_sim = _compute_text_similarity(student.project_interest, faculty_text, embeddings)
     interest_overlap = _token_overlap_score([student.project_interest], faculty.expertise_areas + faculty.eligible_domains)
     student_interest_score = round(min(100.0, max(interest_sim, interest_overlap) * 0.85 + 15.0), 2)
 
@@ -251,11 +270,21 @@ def build_compatibility_matrix(
     evidences: List[FacultyAssessmentEvidence],
     weights: WeightConfig,
 ) -> List[PairwiseCompatibility]:
-    """Generate the full Student x Faculty compatibility matrix."""
+    """Generate the full Student x Faculty compatibility matrix using batch semantic embeddings."""
+    texts: List[str] = []
+    for s in students:
+        texts.append(f"{s.project_domain} {s.project_interest} {' '.join(s.claimed_skills)} {s.project_description}".strip())
+        if s.project_interest.strip():
+            texts.append(s.project_interest.strip())
+    for f in faculty_list:
+        texts.append(f"{' '.join(f.eligible_domains)} {' '.join(f.expertise_areas)}".strip())
+
+    embeddings = get_text_embeddings(texts)
+
     matrix: List[PairwiseCompatibility] = []
     for student in students:
         for faculty in faculty_list:
             matrix.append(
-                compute_pairwise_compatibility(student, faculty, evidences, weights)
+                compute_pairwise_compatibility(student, faculty, evidences, weights, embeddings)
             )
     return matrix

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { AllocationRunResult, UserRole } from '../types';
 
 interface Props {
@@ -8,16 +8,17 @@ interface Props {
 }
 
 const WORKFLOW_STEPS = [
-  { step: '01', title: 'Test', desc: 'Baseline diagnostic measures real competency' },
-  { step: '02', title: 'Teach', desc: 'Faculty-style guidance (Structured / Independent / Example)' },
-  { step: '03', title: 'Retest', desc: 'Post-guidance & transfer tests measure growth' },
-  { step: '04', title: 'Match', desc: '30% Traditional Profile + 70% Evidence Matrix' },
-  { step: '05', title: 'Optimize', desc: 'SciPy MILP enforces capacity & workload fairness' },
-  { step: '06', title: 'Explain', desc: '100% transparent reason & gap dossier per student' },
+  { step: '01', title: 'Collect Inputs', desc: 'Students share interests & preferences; faculty share expertise & seat limits.' },
+  { step: '02', title: 'Semantic Match (30%)', desc: 'Compares topics by meaning (e.g. ML ↔ Machine Learning), not just exact words.' },
+  { step: '03', title: 'Learning Quiz (70%)', desc: 'Short test + faculty guidance + retest measures real readiness & growth.' },
+  { step: '04', title: 'Hybrid Score Matrix', desc: 'Combines 30% interests + 70% proven readiness into one 0–100 score per pair.' },
+  { step: '05', title: 'Fairness Optimizer', desc: 'Assigns everyone possible while balancing faculty workload & respecting seat caps.' },
+  { step: '06', title: 'Plain-English Reason', desc: 'Explains every match (or why someone could not be placed) with clear remedies.' },
 ];
 
 export const HomeOverview: React.FC<Props> = ({ allocation, onSelectRole, onNavigate }) => {
   const kpis = allocation?.kpis;
+  const [showDiagrams, setShowDiagrams] = useState(true);
 
   return (
     <div className="space-y-8">
@@ -142,9 +143,23 @@ export const HomeOverview: React.FC<Props> = ({ allocation, onSelectRole, onNavi
 
       {/* 6-Step Pipeline */}
       <section className="rounded-lg border border-border bg-surface p-6">
-        <h2 className="text-[18px] font-semibold text-text-primary">
-          Evidence-Driven Allocation Pipeline
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[18px] font-semibold text-text-primary">
+              How GuideWise Works (Plain-English Guide)
+            </h2>
+            <p className="text-[12px] text-text-secondary">
+              Each step explains what happens, how it works, and why it improves your final match.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowDiagrams((v) => !v)}
+            className="rounded-md border border-border-strong bg-background px-3 py-1.5 text-[12px] font-medium text-text-primary hover:bg-surface-subtle"
+          >
+            {showDiagrams ? 'Hide Architecture & Flow Diagrams' : 'Show Architecture & Flow Diagrams'}
+          </button>
+        </div>
+
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {WORKFLOW_STEPS.map((item) => (
             <div
@@ -152,11 +167,36 @@ export const HomeOverview: React.FC<Props> = ({ allocation, onSelectRole, onNavi
               className="rounded-md border border-border bg-background p-4"
             >
               <div className="tabular-nums text-[12px] font-semibold text-primary">{item.step}</div>
-              <div className="mt-1 text-[15px] font-semibold text-text-primary">{item.title}</div>
+              <div className="mt-1 text-[14px] font-semibold text-text-primary">{item.title}</div>
               <p className="mt-1 text-[12px] leading-[18px] text-text-secondary">{item.desc}</p>
             </div>
           ))}
         </div>
+
+        {showDiagrams && (
+          <div className="mt-6 grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
+            <div className="rounded-md border border-border bg-background p-3">
+              <div className="mb-2 text-[12px] font-semibold text-text-primary">
+                Working Flow (End-to-End)
+              </div>
+              <img
+                src="/diagrams/workflow.jpg"
+                alt="Working Flow Diagram"
+                className="w-full rounded-sm border border-border object-contain"
+              />
+            </div>
+            <div className="rounded-md border border-border bg-background p-3">
+              <div className="mb-2 text-[12px] font-semibold text-text-primary">
+                System Architecture
+              </div>
+              <img
+                src="/diagrams/architecture.jpg"
+                alt="System Architecture Diagram"
+                className="w-full rounded-sm border border-border object-contain"
+              />
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Role Portals */}
