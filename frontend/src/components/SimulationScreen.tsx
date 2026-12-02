@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FlaskConical, Play } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { FlaskConical, Play, Sparkles } from 'lucide-react';
 import { api } from '../api';
 import type { AllocationRunResult, Faculty, WeightConfig } from '../types';
 
@@ -7,6 +7,19 @@ interface Props {
   originalAllocation: AllocationRunResult | null;
   faculty: Faculty[];
   weights: WeightConfig;
+}
+
+interface SensitivityRow {
+  label: string;
+  profile_weight: number;
+  evidence_weight: number;
+  allocated_count: number;
+  total_students: number;
+  average_compatibility: number;
+  top1_satisfaction_pct: number;
+  top3_satisfaction_pct: number;
+  workload_std_dev: number;
+  workload_gini: number;
 }
 
 export const SimulationScreen: React.FC<Props> = ({
@@ -23,10 +36,18 @@ export const SimulationScreen: React.FC<Props> = ({
   );
   const [simProfilePct, setSimProfilePct] = useState<number>(Math.round(weights.profile_weight * 100));
   const [simResult, setSimResult] = useState<AllocationRunResult | null>(null);
+  const [nlQuery, setNlQuery] = useState<string>('');
+  const [nlSource, setNlSource] = useState<string | null>(null);
+  const [sensitivity, setSensitivity] = useState<SensitivityRow[]>([]);
   const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    api.getSensitivityTable().then(setSensitivity).catch(() => setSensitivity([]));
+  }, []);
 
   const handleRunSim = async () => {
     setRunning(true);
+    setNlSource(null);
     try {
       const profile_weight = Number((simProfilePct / 100).toFixed(2));
       const evidence_weight = Number((1 - profile_weight).toFixed(2));
@@ -40,34 +61,123 @@ export const SimulationScreen: React.FC<Props> = ({
     }
   };
 
+  const handleNlQuery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nlQuery.trim()) return;
+    setRunning(true);
+    try {
+      const res = await api.nlWhatIf(nlQuery);
+      setSimResult(res.simulation);
+      setNlSource(res.parser_source);
+    } finally {
+      setRunning(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#E1E5E0] bg-white p-6">
         <div>
           <div className="flex items-center gap-2">
             <FlaskConical className="h-5 w-5 text-[#B42318]" />
-            <h2 className="font-semibold text-xl font-semibold text-[#183D36]">
-              What-If Constraint &amp; Capacity Simulation (FR-59..FR-64)
+            <h2 className="text-xl font-semibold text-[#183D36]">
+              What-If Constraint &amp; Sensitivity Simulation
             </h2>
           </div>
           <p className="mt-1 text-xs text-[#68736D]">
-            Test faculty unavailability, capacity reductions, or weight shifts. Original allocation remains untouched.
+            Test faculty unavailability, capacity changes, natural-language queries, or 70:30 / 50:50 / 30:70 sensitivity.
           </p>
         </div>
         <button
           onClick={handleRunSim}
           disabled={running}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#B42318] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#911B12]"
+          className="inline-flex items-center gap-2 rounded-md bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630]"
         >
           <Play className="h-4 w-4" />
           {running ? 'Simulating...' : 'Run What-If Simulation'}
         </button>
       </div>
 
-      {/* Controls */}
+      {/* Natural-Language What-If Query Box */}
+      <form
+        onSubmit={handleNlQuery}
+        className="rounded-lg border border-[#E1E5E0] bg-white p-5 space-y-3"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#183D36]">
+            <Sparkles className="h-4 w-4" />
+            Natural-Language What-If (Gemini AI)
+          </div>
+          {nlSource && (
+            <span className="rounded-sm bg-[#E5F4EF] px-2 py-0.5 text-[11px] font-medium text-[#183D36]">
+              Parsed via {nlSource}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={nlQuery}
+            onChange={(e) => setNlQuery(e.target.value)}
+            placeholder='e.g. "Dr. Anirban Sen is on leave and use 50/50 weights"'
+            className="flex-1 rounded-md border border-[#C3C8C3] px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={running}
+            className="rounded-md bg-[#183D36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103630]"
+          >
+            Run NL Query
+          </button>
+        </div>
+      </form>
+
+      {/* Side-by-Side 70:30 / 50:50 / 30:70 Sensitivity Table */}
+      {sensitivity.length > 0 && (
+        <div className="rounded-lg border border-[#E1E5E0] bg-white overflow-hidden">
+          <div className="border-b border-[#E1E5E0] bg-[#F7F8F5] px-5 py-3">
+            <h3 className="text-sm font-semibold text-[#183D36]">
+              Sensitivity Analysis (70:30 vs 50:50 vs 30:70 Profile:Evidence)
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E1E5E0] bg-[#F7F8F5] text-[#68736D]">
+                  <th className="px-4 py-2.5 font-semibold">Weight Split</th>
+                  <th className="px-4 py-2.5 font-semibold">Allocated</th>
+                  <th className="px-4 py-2.5 font-semibold">Avg Compatibility</th>
+                  <th className="px-4 py-2.5 font-semibold">Top-1 Pref %</th>
+                  <th className="px-4 py-2.5 font-semibold">Top-3 Pref %</th>
+                  <th className="px-4 py-2.5 font-semibold">Workload Std Dev</th>
+                  <th className="px-4 py-2.5 font-semibold">Gini</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E1E5E0] tabular-nums">
+                {sensitivity.map((row) => (
+                  <tr key={row.label} className="hover:bg-[#F7F8F5]">
+                    <td className="px-4 py-2.5 font-semibold text-[#183D36]">{row.label}</td>
+                    <td className="px-4 py-2.5">
+                      {row.allocated_count}/{row.total_students}
+                    </td>
+                    <td className="px-4 py-2.5 font-semibold text-[#183D36]">
+                      {row.average_compatibility}%
+                    </td>
+                    <td className="px-4 py-2.5">{row.top1_satisfaction_pct}%</td>
+                    <td className="px-4 py-2.5">{row.top3_satisfaction_pct}%</td>
+                    <td className="px-4 py-2.5">{row.workload_std_dev}%</td>
+                    <td className="px-4 py-2.5">{row.workload_gini}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Manual Controls */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4 lg:col-span-7">
-          <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
+          <h3 className="text-lg font-semibold text-[#183D36]">
             Simulated Faculty Availability &amp; Capacity
           </h3>
           <div className="space-y-3">
@@ -123,9 +233,7 @@ export const SimulationScreen: React.FC<Props> = ({
         </div>
 
         <div className="rounded-lg border border-[#E1E5E0] bg-white p-6 space-y-4 lg:col-span-5">
-          <h3 className="font-semibold text-lg font-semibold text-[#183D36]">
-            Simulated Scoring Split
-          </h3>
+          <h3 className="text-lg font-semibold text-[#183D36]">Simulated Scoring Split</h3>
           <div>
             <div className="flex justify-between text-xs font-semibold">
               <span className="text-[#183D36]">Profile: {simProfilePct}%</span>
@@ -138,7 +246,7 @@ export const SimulationScreen: React.FC<Props> = ({
               step={5}
               value={simProfilePct}
               onChange={(e) => setSimProfilePct(Number(e.target.value))}
-              className="mt-2 w-full accent-[#B42318]"
+              className="mt-2 w-full accent-[#183D36]"
             />
           </div>
 
@@ -168,7 +276,7 @@ export const SimulationScreen: React.FC<Props> = ({
                 </div>
               </div>
               {simResult.kpis.unallocated_count > 0 && (
-                <div className="rounded-lg bg-[#B42318]/10 p-3 text-xs text-[#B42318]">
+                <div className="rounded-md bg-[#FFEDEA] p-3 text-xs text-[#B42318]">
                   {simResult.kpis.unallocated_count} student(s) unallocated under simulated constraints.
                 </div>
               )}

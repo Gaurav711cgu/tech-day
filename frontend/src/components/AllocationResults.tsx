@@ -15,6 +15,8 @@ export const AllocationResults: React.FC<Props> = ({ allocation, faculty, onRefr
   const [overrideReason, setOverrideReason] = useState<string>('');
   const [overrideError, setOverrideError] = useState<string | null>(null);
   const [savingOverride, setSavingOverride] = useState(false);
+  const [aiText, setAiText] = useState<{ source: string; explanation: string } | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
 
   if (!allocation) return null;
 
@@ -162,11 +164,37 @@ export const AllocationResults: React.FC<Props> = ({ allocation, faculty, onRefr
                 )}
 
                 <div className="rounded-md bg-[#F7F8F5] p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#183D36]">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Reason for Allocation
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#183D36]">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Reason for Allocation
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setLoadingAi(true);
+                        try {
+                          const res = await api.aiExplain(selected.student_id);
+                          setAiText(res);
+                        } finally {
+                          setLoadingAi(false);
+                        }
+                      }}
+                      disabled={loadingAi}
+                      className="rounded-sm border border-[#183D36] px-2.5 py-1 text-[11px] font-semibold text-[#183D36] hover:bg-[#183D36] hover:text-white"
+                    >
+                      {loadingAi ? 'Generating...' : 'Gemini AI Summary'}
+                    </button>
                   </div>
                   <p className="text-sm leading-relaxed text-[#183D36]">{selected.reason_for_allocation}</p>
+                  {aiText && (
+                    <div className="mt-2 rounded-sm border border-[#E1E5E0] bg-white p-3 text-xs text-[#202522]">
+                      <div className="mb-1 font-semibold uppercase tracking-wider text-[10px] text-[#183D36]">
+                        AI Narrative ({aiText.source})
+                      </div>
+                      {aiText.explanation}
+                    </div>
+                  )}
                 </div>
 
                 {selected.why_not_first_preference && (

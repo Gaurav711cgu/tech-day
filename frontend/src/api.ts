@@ -83,6 +83,30 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  nlWhatIf: (query: string) =>
+    request<{ parser_source: string; parsed_request: unknown; simulation: AllocationRunResult }>(
+      '/simulation/nl-query',
+      { method: 'POST', body: JSON.stringify({ query }) }
+    ),
+  getSensitivityTable: () =>
+    request<
+      Array<{
+        label: string;
+        profile_weight: number;
+        evidence_weight: number;
+        allocated_count: number;
+        total_students: number;
+        average_compatibility: number;
+        top1_satisfaction_pct: number;
+        top3_satisfaction_pct: number;
+        workload_std_dev: number;
+        workload_gini: number;
+      }>
+    >('/simulation/sensitivity'),
+  aiExplain: (studentId: string) =>
+    request<{ source: string; explanation: string }>(`/allocation/ai-explain/${studentId}`, {
+      method: 'POST',
+    }),
   exportCsvUrl: () => `${BASE_URL}/reports/export`,
   getAuditLogs: () => request<AuditLogEntry[]>('/audit-logs'),
   getAssumptions: () => request<Record<string, string>>('/system/assumptions'),

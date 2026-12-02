@@ -38,6 +38,11 @@ from backend.engines.assessment import (
 from backend.engines.explainer import build_allocation_run_result
 from backend.engines.matching import build_compatibility_matrix
 from backend.engines.optimization import solve_fair_allocation, solve_greedy_allocation
+from backend.services.gemini_client import (
+    generate_ai_explanation,
+    is_gemini_configured,
+    parse_nl_what_if,
+)
 from backend.services.store import store
 
 app = FastAPI(
@@ -92,6 +97,11 @@ def on_startup() -> None:
 @app.get("/health")
 def health() -> Dict[str, str]:
     return {"status": "ok", "service": "GuideWise AI"}
+
+
+@app.get("/system/ai-status")
+def ai_status() -> Dict[str, bool]:
+    return {"gemini_configured": is_gemini_configured()}
 
 
 @app.post("/auth/login", response_model=LoginResponse)
@@ -406,6 +416,12 @@ def explain_allocation(student_id: str) -> AllocationExplanation:
     return exp
 
 
+@app.post("/allocation/ai-explain/{student_id}")
+def ai_explain_allocation(student_id: str) -> Dict[str, object]:
+    exp = explain_allocation(student_id)
+    return generate_ai_explanation(exp)
+
+
 @app.post("/allocation/override", response_model=AllocationRunResult)
 def override_allocation(req: AdminOverrideRequest) -> AllocationRunResult:
     _ensure_initial_allocation()
@@ -520,6 +536,116 @@ def run_simulation(sim: SimulationRequest) -> AllocationRunResult:
     return sim_result
 
 
+@app.post("/simulation/nl-query")
+def nl_simulation_query(payload: Dict[str, str]) -> Dict[str, object]:
+    query = (payload.get("query") or "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query text is required.")
+    sim_req, parser_source = parse_nl_what_if(query, store.faculty, store.weights)
+    sim_result = run_simulation(sim_req)
+    return {
+        "parser_source": parser_source,
+        "parsed_request": sim_req.model_dump(),
+        "simulation": sim_result.model_dump(),
+    }
+
+
+@app.get("/simulation/sensitivity")
+def run_sensitivity_table() -> List[Dict[str, object]]:
+    """Compare 70:30, 50:50, and 30:70 (Profile:Evidence) splits side by side."""
+    scenarios = [
+        ("70:30 (Profile-Heavy)", 0.70, 0.30),
+        ("50:50 (Balanced)", 0.50, 0.50),
+        ("30:70 (Evidence-Heavy)", 0.30, 0.70),
+    ]
+    rows: List[Dict[str, object]] = []
+    for label, pw, ew in scenarios:
+        w = store.weights.model_copy(update={"profile_weight": pw, "evidence_weight": ew})
+        mat = build_compatibility_matrix(store.students, store.faculty, store.evidences, w)
+        hyb = solve_fair_allocation(store.students, store.faculty, mat, use_hybrid=True)
+        trad = solve_fair_allocation(store.students, store.faculty, mat, use_hybrid=False)
+        res = build_allocation_run_result(
+            students=store.students,
+            faculty_list=store.faculty,
+            matrix=mat,
+            evidences=store.evidences,
+            hybrid_assignments=hyb,
+            traditional_assignments=trad,
+            weights=w,
+            is_simulation=True,
+        )
+        rows.append(
+            {
+                "label": label,
+                "profile_weight": pw,
+                "evidence_weight": ew,
+                "allocated_count": res.kpis.allocated_count,
+                "total_students": res.kpis.total_students,
+                "average_compatibility": res.kpis.average_compatibility,
+                "top1_satisfaction_pct": res.kpis.top1_satisfaction_pct,
+                "top3_satisfaction_pct": res.kpis.top3_satisfaction_pct,
+                "workload_std_dev": res.kpis.workload_std_dev,
+                "workload_gini": res.kpis.workload_gini,
+            }
+        )
+    return rows
+
+
+@app.post("/simulation/nl-query")
+def nl_simulation_query(payload: Dict[str, str]) -> Dict[str, object]:
+    query = (payload.get("query") or "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query text is required.")
+    sim_req, parser_source = parse_nl_what_if(query, store.faculty, store.weights)
+    sim_result = run_simulation(sim_req)
+    return {
+        "parser_source": parser_source,
+        "parsed_request": sim_req.model_dump(),
+        "simulation": sim_result.model_dump(),
+    }
+
+
+@app.get("/simulation/sensitivity")
+def run_sensitivity_table() -> List[Dict[str, object]]:
+    """Compare 70:30, 50:50, and 30:70 (Profile:Evidence) splits side by side."""
+    scenarios = [
+        ("70:30 (Profile-Heavy)", 0.70, 0.30),
+        ("50:50 (Balanced)", 0.50, 0.50),
+        ("30:70 (Evidence-Heavy)", 0.30, 0.70),
+    ]
+    rows: List[Dict[str, object]] = []
+    for label, pw, ew in scenarios:
+        w = store.weights.model_copy(update={"profile_weight": pw, "evidence_weight": ew})
+        mat = build_compatibility_matrix(store.students, store.faculty, store.evidences, w)
+        hyb = solve_fair_allocation(store.students, store.faculty, mat, use_hybrid=True)
+        trad = solve_fair_allocation(store.students, store.faculty, mat, use_hybrid=False)
+        res = build_allocation_run_result(
+            students=store.students,
+            faculty_list=store.faculty,
+            matrix=mat,
+            evidences=store.evidences,
+            hybrid_assignments=hyb,
+            traditional_assignments=trad,
+            weights=w,
+            is_simulation=True,
+        )
+        rows.append(
+            {
+                "label": label,
+                "profile_weight": pw,
+                "evidence_weight": ew,
+                "allocated_count": res.kpis.allocated_count,
+                "total_students": res.kpis.total_students,
+                "average_compatibility": res.kpis.average_compatibility,
+                "top1_satisfaction_pct": res.kpis.top1_satisfaction_pct,
+                "top3_satisfaction_pct": res.kpis.top3_satisfaction_pct,
+                "workload_std_dev": res.kpis.workload_std_dev,
+                "workload_gini": res.kpis.workload_gini,
+            }
+        )
+    return rows
+
+
 @app.get("/reports/export")
 def export_report_csv() -> PlainTextResponse:
     _ensure_initial_allocation()
@@ -579,10 +705,11 @@ def reset_system() -> Dict[str, str]:
 @app.get("/system/assumptions")
 def get_assumptions() -> Dict[str, object]:
     return {
-        "scoring_split": "30% Traditional Profile + 70% Verified Evidence (configurable by Admin).",
-        "evidence_definition": "Pre-allocation micro-trial (Baseline -> Faculty Guidance -> Retest -> Transfer) + verified skill tags; future scope extends to longitudinal semester tracking.",
+        "scoring_split": "30% Traditional Profile + 70% Verified Evidence (configurable; compare 70:30, 50:50, and 30:70 in Sensitivity Table).",
+        "evidence_definition": "Pre-allocation micro-trial (Baseline -> Faculty Guidance -> Retest -> Transfer). For CSV-imported cohorts without quiz columns, deterministic seed=42 pre-trial scores are generated for baseline simulation.",
         "cold_start_policy": "Students without completed assessments receive a neutral 55.0 evidence baseline and are flagged low_confidence=True (never penalized with 0, BR-08).",
         "academic_standing_policy": "CGPA is recorded on student profiles for advisor visibility but is NOT used as a hard priority gate to avoid disadvantaging high-growth students.",
+        "matching_method": "TF-IDF cosine similarity with academic acronym expansion (ML, DL, CV, NLP, AI, IoT) + token overlap.",
         "optimization_objective": "Two-tier SciPy MILP: (1) Maximize allocated count, (2) Maximize sum(compatibility) - 18.0 * max_faculty_utilization + deterministic preference tie-break.",
     }
 

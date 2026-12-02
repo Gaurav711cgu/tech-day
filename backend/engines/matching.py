@@ -14,10 +14,29 @@ from backend.domain.models import (
 )
 
 
+_TERM_EXPANSIONS = {
+    "ml": "machine learning",
+    "dl": "deep learning",
+    "cv": "computer vision",
+    "nlp": "natural language processing",
+    "ai": "artificial intelligence",
+    "iot": "internet of things",
+}
+
+
+def _expand_terms(text: str) -> str:
+    tokens = text.lower().split()
+    expanded = []
+    for tok in tokens:
+        clean = tok.strip(",.;:|")
+        expanded.append(_TERM_EXPANSIONS.get(clean, tok))
+    return " ".join(expanded)
+
+
 def _compute_tfidf_similarity(text_a: str, text_b: str) -> float:
-    """Compute TF-IDF cosine similarity scaled to [0, 100]."""
-    a = (text_a or "").strip()
-    b = (text_b or "").strip()
+    """Compute TF-IDF cosine similarity with academic acronym expansion scaled to [0, 100]."""
+    a = _expand_terms((text_a or "").strip())
+    b = _expand_terms((text_b or "").strip())
     if not a or not b:
         return 0.0
     try:
