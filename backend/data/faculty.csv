@@ -1,0 +1,13 @@
+faculty_id,name,department,designation,expertise,max_students,current_load,available_slots,notes
+F01,Dr. Anirban Sen,CSE,Professor,Machine Learning|Deep Learning|Computer Vision,4,1,3,
+F02,Dr. Meera Iyer,CSE,Associate Professor,NLP|Machine Learning|Data Science,5,0,5,
+F03,Dr. Rajesh Kulkarni,CSE,Professor,Cybersecurity|Networks|Blockchain,5,0,5,
+F04,Dr. Sunita Rao,IT,Associate Professor,Web Development|Software Engineering|Databases,6,1,5,
+F05,Dr. Debasis Ghosh,CSE,Assistant Professor,Cloud Computing|Software Engineering|Networks,7,0,7,
+F06,Dr. Priya Nair,ECE,Associate Professor,IoT|Embedded Systems|Robotics,5,0,5,
+F07,Dr. Vikram Singh,CSE,Assistant Professor,Computer Vision|Robotics|Deep Learning,6,2,4,
+F08,Dr. Kavita Joshi,IT,Assistant Professor,Data Science|Databases|Machine Learning,7,0,7,
+F09,Dr. Sourav Dutta,ECE,Professor,Embedded Systems|IoT|Networks,4,0,4,
+F10,Dr. Fatima Sheikh,CSE,Assistant Professor,NLP|Web Development|Data Science,7,0,7,
+F11,Dr. Arvind Menon,IT,Associate Professor,Blockchain|Cybersecurity|Cloud Computing,6,1,5,
+F12,Dr. Lakshmi Pillai,CSE,Professor,Machine Learning|Software Engineering,0,0,0,On sabbatical this year
